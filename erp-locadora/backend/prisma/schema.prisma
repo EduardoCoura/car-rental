@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Carro {
+  id          Int       @id @default(autoincrement())
+  modelo      String
+  marca       String
+  placa       String    @unique
+  cor         String    // NOVO CAMPO
+  ano         Int       // NOVO CAMPO
+  valorDiaria Float
+  status      String    @default("Disponível")
+  alugueis    Aluguel[]
+}
+
+model Aluguel {
+  id            Int      @id @default(autoincrement())
+  dataRetirada  DateTime
+  dataDevolucao DateTime
+  valorTotal    Float    // Renomeei de 'total' para 'valorTotal' para bater com seu codigo
+  status        String   @default("ativo") // ativo, finalizado, cancelado
+  observacoes   String?  // Novo campo
+
+  // Relacionamentos
+  carroId       Int
+  carro         Carro    @relation(fields: [carroId], references: [id])
+  
+  clienteId     Int      // Agora usamos ID, não nome
+  cliente       Cliente  @relation(fields: [clienteId], references: [id])
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  cpf       String   @unique
+  telefone  String
+  endereco  String?  // <--- NOVO CAMPO
+  status    String   @default("Ativo")
+  createdAt DateTime @default(now())
+}
+
